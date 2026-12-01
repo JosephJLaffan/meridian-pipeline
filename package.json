@@ -1,0 +1,22 @@
+{
+  "name": "meridian-expenses-api",
+  "version": "1.0.0",
+  "description": "Meridian staff expenses API - CA2 Secure Programming codebase (zero runtime dependencies)",
+  "type": "module",
+  "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js",
+    "sec:custom": "node --test tests/security/business-logic.test.js tests/security/authorisation.test.js",
+    "sec:lock": "npm install --package-lock-only --ignore-scripts",
+    "sec:sca": "npm audit --audit-level=high",
+    "docs": "node tools/build-docs.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "marked": "^18.2.1"
+  }
+}

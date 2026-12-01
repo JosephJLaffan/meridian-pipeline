@@ -1,0 +1,76 @@
+# Meridian Expenses API - automated security testing pipeline (CA2).
+#
+# Runs automatically on every push, every pull request, on a weekly schedule
+# (to catch advisories disclosed after the code last changed), and on demand.
+#
+# Failure policy (full justification in the CA2 report, "CI integration"):
+#   FAIL  - any secret detected (gitleaks, zero tolerance)
+#   FAIL  - any finding from semgrep.blocking.yml (--error exits 1 on findings)
+#   FAIL  - any npm audit advisory at high or critical (--audit-level=high)
+#   FAIL  - any failed custom security test (node --test exit code non-zero)
+#   WARN  - findings from semgrep.advisory.yml are logged but never block
+
+name: Security Pipeline
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1" # every Monday 04:00 UTC - catches newly disclosed CVEs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: "Stage 1 - Secret detection (gitleaks)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # full history: gitleaks must see deleted leaks too
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: pipeline/gitleaks.toml
+
+  sast:
+    name: "Stage 2 - Static analysis (semgrep, custom rules)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install semgrep
+        run: python -m pip install semgrep
+      - name: SAST gate - blocking rules (any finding fails the build)
+        run: semgrep scan --config pipeline/semgrep.blocking.yml --error app/ tools/ tests/
+      - name: SAST advisory - warning-band rules (reported, deliberate non-block)
+        run: semgrep scan --config pipeline/semgrep.advisory.yml app/ tools/ tests/
+
+  sca:
+    name: "Stage 3 - Dependency / supply-chain (npm audit)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Resolve dependency metadata into a lockfile (no code executed)
+        run: npm install --package-lock-only --ignore-scripts
+      - name: SCA - fail on high or critical advisories
+        run: npm audit --audit-level=high
+
+  custom-tests:
+    name: "Stage 4 - Custom scripted security tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Business-logic and authorisation tests against a live instance
+        run: node --test tests/security/business-logic.test.js tests/security/authorisation.test.js

@@ -1,0 +1,31 @@
+# Meridian Expenses API - ADVISORY Semgrep rules (report, do not fail).
+# Advisory command (CI): semgrep scan --config pipeline/semgrep.advisory.yml
+#
+# A plain scan (no --error) exits 0 even when findings exist, so these findings
+# appear in the job log for a human, without blocking the merge. Promotion from
+# advisory to blocking is a deliberate, evidence-based decision - thecriteria:
+# the rule has produced no unactionable finding for one full sprint.
+rules:
+  - id: js.child-process-shell-exec
+    message: >-
+      child_process .exec() runs a shell; interpolated input here means command
+      injection (CWE-78). Prefer execFile/spawn with an argument array.
+    severity: WARNING
+    languages: [javascript]
+    pattern-either:
+      - pattern: child_process.exec(...)
+      - pattern: $CP.exec(...)
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+      owasp: "A03:2021 - Injection"
+
+  - id: js.jwt-sign-without-expiry
+    message: >-
+      Signed token without an explicit expiry claim cannot be time-bounded
+      (CWE-613). Confirm expiry is enforced and consider short-lived refresh.
+    severity: WARNING
+    languages: [javascript]
+    pattern: $JWT.sign($P, $K, {...})
+    pattern-inside: $JWT.sign($P, $K, ...)
+    metadata:
+      cwe: "CWE-613: Insufficient Session Expiration"

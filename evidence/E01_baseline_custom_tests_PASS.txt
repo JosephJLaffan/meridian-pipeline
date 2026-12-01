@@ -1,0 +1,99 @@
+$ node --version
+v22.20.0
+$ node --test tests/security/business-logic.test.js tests/security/authorisation.test.js
+TAP version 13
+# Subtest: authorisation: application-specific access rules
+    # Subtest: A1 refuses unauthenticated access to claims
+    ok 1 - A1 refuses unauthenticated access to claims
+      ---
+      duration_ms: 7.682253
+      type: 'test'
+      ...
+    # Subtest: A2 blocks horizontal IDOR between staff members
+    ok 2 - A2 blocks horizontal IDOR between staff members
+      ---
+      duration_ms: 11.362024
+      type: 'test'
+      ...
+    # Subtest: A3 blocks vertical escalation to the admin user list
+    ok 3 - A3 blocks vertical escalation to the admin user list
+      ---
+      duration_ms: 5.877353
+      type: 'test'
+      ...
+    # Subtest: A4 positive control: finance can approve a staff claim
+    ok 4 - A4 positive control: finance can approve a staff claim
+      ---
+      duration_ms: 11.36085
+      type: 'test'
+      ...
+    # Subtest: A5 search: no cross-user leakage under injection payloads
+    ok 5 - A5 search: no cross-user leakage under injection payloads
+      ---
+      duration_ms: 21.820926
+      type: 'test'
+      ...
+    1..5
+ok 1 - authorisation: application-specific access rules
+  ---
+  duration_ms: 348.646777
+  type: 'test'
+  ...
+# Subtest: business logic: expense policy rules enforced server-side
+    # Subtest: B1 rejects a negative claim amount
+    ok 1 - B1 rejects a negative claim amount
+      ---
+      duration_ms: 5.017469
+      type: 'test'
+      ...
+    # Subtest: B2 rejects amounts above the 5,000 EUR cap
+    ok 2 - B2 rejects amounts above the 5,000 EUR cap
+      ---
+      duration_ms: 3.730398
+      type: 'test'
+      ...
+    # Subtest: B3 forbids self-approval of a claim
+    ok 3 - B3 forbids self-approval of a claim
+      ---
+      duration_ms: 6.66182
+      type: 'test'
+      ...
+    # Subtest: B3b forbids self-approval even for an approver (finance who owns the claim)
+    ok 4 - B3b forbids self-approval even for an approver (finance who owns the claim)
+      ---
+      duration_ms: 13.284521
+      type: 'test'
+      ...
+    # Subtest: B4 approves a pending claim once, then rejects a duplicate approval
+    ok 5 - B4 approves a pending claim once, then rejects a duplicate approval
+      ---
+      duration_ms: 8.244401
+      type: 'test'
+      ...
+    # Subtest: B5 accepts an amount exactly at the 5,000.00 EUR cap
+    ok 6 - B5 accepts an amount exactly at the 5,000.00 EUR cap
+      ---
+      duration_ms: 3.876212
+      type: 'test'
+      ...
+    # Subtest: B6 rejects an amount one cent above the cap
+    ok 7 - B6 rejects an amount one cent above the cap
+      ---
+      duration_ms: 2.294243
+      type: 'test'
+      ...
+    1..7
+ok 2 - business logic: expense policy rules enforced server-side
+  ---
+  duration_ms: 303.726316
+  type: 'test'
+  ...
+1..2
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 878.314143

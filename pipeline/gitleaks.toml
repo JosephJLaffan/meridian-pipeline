@@ -1,0 +1,23 @@
+# Meridian Expenses API - gitleaks configuration for the CA2 security pipeline.
+# Used by gitleaks/gitleaks-action@v3 in CI (GITLEAKS_CONFIG env) and locally via:
+#   gitleaks git . --config pipeline/gitleaks.toml
+#
+# Policy: ANY detected secret fails the build. There is no warning band for
+# secrets: a leaked credential must be rotated, not triaged.
+
+title = "Meridian Expenses API - secret detection"
+
+[extend]
+# Inherit and keep the full upstream rule set (AWS keys, tokens, private keys,
+# connection strings, entropy heuristics, ...). Extended rules overwrite the
+# built-ins by id; anything not redefined here stays active.
+useDefault = true
+
+[[rules]]
+# Application-specific rule: Meridian ships with a transactional mail module,
+# so SMTP credentials in source are a realistic leak pattern for this codebase.
+id = "meridian-smtp-password"
+description = "Mail/SMTP password hardcoded in source"
+regex = '''(?i)(smtp|mail|mailer)[^.\n]{0,40}(password|passwd|pwd)\s*[:=]\s*["'][^"']{6,}["']'''
+tags = ["mail", "credential", "meridian"]
+keywords = ["smtp", "mail", "password"]

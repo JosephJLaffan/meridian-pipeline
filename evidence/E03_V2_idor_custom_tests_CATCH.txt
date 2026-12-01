@@ -1,0 +1,119 @@
+DEMONSTRATION V2: deliberately introduced broken object-level authorisation (CWE-639):
+  - ownership predicate (AND owner_id = ?) deleted from the claim-read query
+
+$ node --test tests/security/business-logic.test.js tests/security/authorisation.test.js
+TAP version 13
+# Subtest: authorisation: application-specific access rules
+    # Subtest: A1 refuses unauthenticated access to claims
+    ok 1 - A1 refuses unauthenticated access to claims
+      ---
+      duration_ms: 2.969824
+      type: 'test'
+      ...
+    # Subtest: A2 blocks horizontal IDOR between staff members
+    not ok 2 - A2 blocks horizontal IDOR between staff members
+      ---
+      duration_ms: 11.695385
+      type: 'test'
+      location: '/home/user/ca2sps/work/meridian-pipeline/tests/security/authorisation.test.js:32:11'
+      failureType: 'testCodeFailure'
+      error: 'cross-user claim read leaked data: got 200: {"claim":{"id":1,"title":"Hotel, Cork","amount_cents":12000,"status":"pending","created_at":"2026-11-30 05:54:35"}}'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/ca2sps/work/meridian-pipeline/tests/security/authorisation.test.js:36:12)
+        process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///home/user/ca2sps/work/meridian-pipeline/tests/security/authorisation.test.js:32:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: A3 blocks vertical escalation to the admin user list
+    ok 3 - A3 blocks vertical escalation to the admin user list
+      ---
+      duration_ms: 10.537842
+      type: 'test'
+      ...
+    # Subtest: A4 positive control: finance can approve a staff claim
+    ok 4 - A4 positive control: finance can approve a staff claim
+      ---
+      duration_ms: 32.49145
+      type: 'test'
+      ...
+    # Subtest: A5 search: no cross-user leakage under injection payloads
+    ok 5 - A5 search: no cross-user leakage under injection payloads
+      ---
+      duration_ms: 26.391438
+      type: 'test'
+      ...
+    1..5
+not ok 1 - authorisation: application-specific access rules
+  ---
+  duration_ms: 333.820837
+  type: 'test'
+  location: '/home/user/ca2sps/work/meridian-pipeline/tests/security/authorisation.test.js:18:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: business logic: expense policy rules enforced server-side
+    # Subtest: B1 rejects a negative claim amount
+    ok 1 - B1 rejects a negative claim amount
+      ---
+      duration_ms: 5.225045
+      type: 'test'
+      ...
+    # Subtest: B2 rejects amounts above the 5,000 EUR cap
+    ok 2 - B2 rejects amounts above the 5,000 EUR cap
+      ---
+      duration_ms: 10.877538
+      type: 'test'
+      ...
+    # Subtest: B3 forbids self-approval of a claim
+    ok 3 - B3 forbids self-approval of a claim
+      ---
+      duration_ms: 11.687841
+      type: 'test'
+      ...
+    # Subtest: B3b forbids self-approval even for an approver (finance who owns the claim)
+    ok 4 - B3b forbids self-approval even for an approver (finance who owns the claim)
+      ---
+      duration_ms: 7.868541
+      type: 'test'
+      ...
+    # Subtest: B4 approves a pending claim once, then rejects a duplicate approval
+    ok 5 - B4 approves a pending claim once, then rejects a duplicate approval
+      ---
+      duration_ms: 7.881751
+      type: 'test'
+      ...
+    # Subtest: B5 accepts an amount exactly at the 5,000.00 EUR cap
+    ok 6 - B5 accepts an amount exactly at the 5,000.00 EUR cap
+      ---
+      duration_ms: 8.041509
+      type: 'test'
+      ...
+    # Subtest: B6 rejects an amount one cent above the cap
+    ok 7 - B6 rejects an amount one cent above the cap
+      ---
+      duration_ms: 4.855055
+      type: 'test'
+      ...
+    1..7
+ok 2 - business logic: expense policy rules enforced server-side
+  ---
+  duration_ms: 292.726484
+  type: 'test'
+  ...
+1..2
+# tests 14
+# suites 0
+# pass 12
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 896.491696

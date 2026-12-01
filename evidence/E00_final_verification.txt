@@ -1,0 +1,7 @@
+$ node --test ... (final full verification after all demonstrations, sources restored)
+# tests 14
+# pass 14
+# fail 0
+
+$ git diff --stat app/server.js
+(no output: working tree identical to shipped baseline)
