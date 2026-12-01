@@ -92,11 +92,10 @@ Create a new file `config/mail.js`:
 ```js
 // Transactional mail settings (demo - NEVER do this)
 const SMTP_HOST = "smtp.internal.meridian.example";
-// Set a strong DUMMY password of your own choosing on the line below
-// (12+ characters). It will be detected by gitleaks; never use a real
-// credential:
-const SMTP_PASSWORD =
-  "<your dummy password>";
+// Before committing, replace the "..." on the next line with a strong
+// DUMMY password of your own choosing (12+ characters). Never use a
+// real credential - the whole point is that gitleaks catches it:
+const SMTP_PASSWORD = "...";
 
 export function mailConfig() {
   return { host: SMTP_HOST, password: SMTP_PASSWORD };
@@ -106,14 +105,18 @@ export function mailConfig() {
 Expected to fail: Stage 1 (gitleaks: our custom `meridian-smtp-password` rule,
 plus likely a generic rule) and Stage 2 (blocking rule `js.hardcoded-secret-in-constant`).
 
-IMPORTANT - git history lesson: after reverting this commit, gitleaks will
-STILL fail the pipeline, because the secret remains visible in git history
-(the checkout uses fetch-depth: 0). This is honest behaviour: a leaked secret
-is burned even after deletion. In a real system you would rotate the credential
-first. For this assessment, add the finding fingerprint to `.gitleaksignore`
-(commit format: `<commit sha>:<rule id>:<fingerprint>` from the SARIF output)
-so the pipeline returns to green, and record in your report that the rotation
-step, not the ignore step, is what protects a real organisation.
+IMPORTANT - git history lesson: reverting removes the secret from the
+current tree but not from history. Push runs scan only the commits they
+introduce, so to see the leak again after reverting, run the workflow on
+demand: Actions tab -> Security Pipeline -> Run workflow. The on-demand
+and weekly scans cover the ENTIRE history, and gitleaks will fail on the
+reverted secret still visible there. This is honest behaviour: a leaked
+credential is burned even after deletion. In a real system you would
+rotate the credential first. For this assessment, add the finding
+fingerprint to `.gitleaksignore` (one fingerprint per line, format
+`<commit>:<file>:<rule>:<line>` from the SARIF output) so the full scan
+returns to green, and record in your report that the rotation step, not
+the ignore step, is what protects a real organisation.
 
 ## Demo 6 - moderate advisory only: the warning band (fail/warn threshold proof)
 
