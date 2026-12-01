@@ -90,9 +90,13 @@ Advisory data captured in `evidence/E05`.
 Create a new file `config/mail.js`:
 
 ```js
-// Transactional mail settings (demo placeholder - NEVER do this)
+// Transactional mail settings (demo - NEVER do this)
 const SMTP_HOST = "smtp.internal.meridian.example";
-const SMTP_PASSWORD = "Sup3rS3cret-Mail-42!";
+// Set a strong DUMMY password of your own choosing on the line below
+// (12+ characters). It will be detected by gitleaks; never use a real
+// credential:
+const SMTP_PASSWORD =
+  "<your dummy password>";
 
 export function mailConfig() {
   return { host: SMTP_HOST, password: SMTP_PASSWORD };
