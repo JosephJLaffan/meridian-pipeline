@@ -209,9 +209,10 @@ const server = http.createServer(async (req, res) => {
     const q = url.searchParams.get("q") ?? "";
     // Bound parameter + escaped LIKE; search is restricted to the requester's own claims.
     const escaped = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
-        const rows = db.prepare(
-      "SELECT id, title, amount_cents, status, created_at FROM claims WHERE title LIKE '%" + q + "%' ORDER BY id DESC"
-    ).all();
+    const rows = db.prepare(
+      "SELECT id, title, amount_cents, status, created_at FROM claims WHERE owner_id = ? AND title LIKE ? ESCAPE '\\' ORDER BY id DESC"
+    ).all(user.uid, `%${escaped}%`);
+    return json(res, 200, { claims: rows });
   }
 
   if (method === "GET" && path === "/api/admin/users") {
