@@ -103,7 +103,9 @@ export function mailConfig() {
 ```
 
 Expected to fail: Stage 1 (gitleaks: our custom `meridian-smtp-password` rule,
-plus likely a generic rule) and Stage 2 (blocking rule `js.hardcoded-secret-in-constant`).
+plus likely a generic rule). NOTE: Stage 2 stays green here, and that is a
+finding of its own - semgrep is scoped to `app/ tools/ tests/`, so `config/`
+sits outside its reach. Scan scope governance matters as much as rule choice.
 
 IMPORTANT - git history lesson: reverting removes the secret from the
 current tree but not from history. Push runs scan only the commits they
