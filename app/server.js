@@ -183,7 +183,7 @@ const server = http.createServer(async (req, res) => {
   if (method === "GET" && (m = path.match(/^\/api\/claims\/(\d+)$/))) {
     const id = Number(m[1]);
     // Ownership check: requesters may only read their own claim.
-        const claim = db.prepare("SELECT id, title, amount_cents, status, created_at FROM claims WHERE id = ?").get(id);
+    const claim = db.prepare("SELECT id, title, amount_cents, status, created_at FROM claims WHERE id = ? AND owner_id = ?").get(id, user.uid);
     if (!claim) return json(res, 404, { error: "Claim not found" });
     return json(res, 200, { claim });
   }
