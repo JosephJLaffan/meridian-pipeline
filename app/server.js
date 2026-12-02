@@ -170,10 +170,7 @@ const server = http.createServer(async (req, res) => {
     if (!body || typeof body.title !== "string" || body.title.trim() === "" || !Number.isFinite(amountCents)) {
       return json(res, 400, { error: "Title and numeric amount are required" });
     }
-    // Business rule: amounts must be positive and within the company limit.
-    if (amountCents <= 0 || amountCents > AMOUNT_LIMIT_CENTS) {
-      return json(res, 400, { error: "Amount must be between 0 and 5000.00 EUR" });
-    }
+    
     const result = db.prepare("INSERT INTO claims (owner_id, title, amount_cents) VALUES (?, ?, ?)")
       .run(user.uid, body.title.trim(), amountCents);
     const claim = db.prepare("SELECT id, title, amount_cents, status, created_at FROM claims WHERE id = ?").get(Number(result.lastInsertRowid));
