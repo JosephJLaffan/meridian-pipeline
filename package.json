@@ -17,6 +17,6 @@
   "license": "UNLICENSED",
   "private": true,
   "devDependencies": {
-    "marked": "^18.2.1"
+    "marked": "4.0.9"
   }
 }
